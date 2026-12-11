@@ -1,0 +1,1 @@
+Usa Node.js 24, CommonJS y node:test, sin dependencias externas. La regla de negocio y los criterios están en docs/criterios.md. El código autorizado es prestamo.js y prestamo.test.js. Todo cambio va en una rama y un pull request; la integración la decide una persona.

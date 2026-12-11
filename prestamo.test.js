@@ -58,6 +58,30 @@ test('C06: Renovación rechazada por límite de renovaciones (prioridad)', () =>
   assert.deepEqual(evaluarRenovacion(prestamo, hoy), { permitida: false, motivo: 'LIMITE_RENOVACION' });
 });
 
+// C07: Rechaza fechas y renovaciones fuera del contrato
+// Recorre siete casos inválidos y espera TypeError en cada uno
+// Entradas reales usadas en la comprobación
+
+test('C07: Rechaza fechas y renovaciones fuera del contrato', () => {
+  const ok = { renovacionesPrevias: 0, fechaVencimiento: '2026-12-12', reservado: false };
+  const casos = [
+    ['fecha que no es fecha', { ...ok, fechaVencimiento: 'mañana' }, '2026-12-11'],
+    ['formato DD/MM/AAAA', { ...ok, fechaVencimiento: '31/12/2020' }, '2026-12-11'],
+    ['fecha inexistente', { ...ok, fechaVencimiento: '2026-02-30' }, '2026-02-01'],
+    ['hoy vacío', ok, ''],
+    ['renovaciones NaN', { ...ok, renovacionesPrevias: Number.NaN }, '2026-12-11'],
+    ['renovaciones negativas', { ...ok, renovacionesPrevias: -1 }, '2026-12-11'],
+    ['renovaciones con decimales', { ...ok, renovacionesPrevias: 0.5 }, '2026-12-11'],
+  ];
+  for (const [nombre, prestamo, hoy] of casos) {
+    assert.throws(
+      () => evaluarRenovacion(prestamo, hoy),
+      TypeError,
+      nombre
+    );
+  }
+});
+
 // C07: Datos inválidos
 // Entrada: renovacionesPrevias:'uno', fechaVencimiento:'2026-12-11', reservado:false, hoy:'2026-12-11'
 test('C07: Renovación rechazada por datos inválidos (TypeError)', () => {

@@ -1,0 +1,21 @@
+name: Pruebas
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verificar el alcance
+        run: node scripts/verificar-alcance.js "${{ github.event.pull_request.base.sha }}"
+      - name: Ejecutar las pruebas
+        run: node --test
